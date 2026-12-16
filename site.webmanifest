@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "شريط ٩ — جنى",
-  "short_name": "شريط ٩",
-  "description": "شريط تسع شهور.",
+  "name": "شريطنا — جنى",
+  "short_name": "شريطنا",
+  "description": "شريط ذكرياتنا، وكل شهر حكاية جديدة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",

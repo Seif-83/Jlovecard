@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>شريط ٩</title>
-<meta name="description" content="شريط تسع شهور.">
+<title>شريطنا</title>
+<meta name="description" content="شريط ذكرياتنا، وكل شهر حكاية جديدة.">
 <meta name="theme-color" content="#f0e3ba">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="شريط ٩">
+<meta name="apple-mobile-web-app-title" content="شريطنا">
 <meta property="og:type" content="website">
-<meta property="og:title" content="شريط ٩">
-<meta property="og:description" content="شريط تسع شهور.">
+<meta property="og:title" content="شريطنا">
+<meta property="og:description" content="شريط ذكرياتنا، وكل شهر حكاية جديدة.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171310'/%3E%3Crect x='5' y='7' width='22' height='10' rx='1.5' fill='%23f6ecd2'/%3E%3Ccircle cx='11' cy='23' r='3.4' fill='none' stroke='%23f6ecd2' stroke-width='1.4'/%3E%3Ccircle cx='21' cy='23' r='3.4' fill='none' stroke='%23f6ecd2' stroke-width='1.4'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
@@ -24,12 +24,15 @@
    ============================================================ */
 const CARD = {
 
-  /* أول يوم ليكم، بصيغة YYYY-MM-DD. منه بيتحسب عدد الشهور والأيام. */
+  /* أول يوم ليكم، بصيغة YYYY-MM-DD. رقم الشهر بيتغير في نفس يوم البداية (15). */
   startDate: "2026-03-15",
 
   /* سيبها "auto" وهياخد تاريخ اليوم اللي هتفتح فيه الصفحة،
      أو حدّد تاريخ لو عايز الأرقام تتجمّد عليه. */
   today: "auto",
+
+  /* تذكير داخل الصفحة قبل ما رقم الشهور يزيد. حط 0 لإخفائه. */
+  reminderDays: 3,
 
   /* الأسماء. */
   him: "سيف",
@@ -144,6 +147,19 @@ const CARD = {
   .cover-note{
     margin:auto 0 0; padding-top:18px; font-family:'IBM Plex Sans Arabic',sans-serif; font-size:10px;
     letter-spacing:.14em; color:#6b5b41; text-align:center;
+  }
+  .month-reminder{
+    width:fit-content; max-width:100%; margin:14px auto 0; padding:9px 16px;
+    border:1px solid rgba(216,65,43,.32); border-radius:999px;
+    background:rgba(251,243,221,.76); color:var(--tomato-2);
+    font-family:'IBM Plex Sans Arabic',sans-serif; font-size:13px; line-height:1.6;
+    text-align:center;
+  }
+  .live-timer{display:flex; flex-direction:column; gap:4px; margin:14px 0 0; text-align:center}
+  .live-timer-label{font-family:'IBM Plex Sans Arabic',sans-serif; font-size:10px; color:#6b5b41}
+  .live-timer-value{
+    font-family:'IBM Plex Sans Arabic',sans-serif; font-size:12px; line-height:1.8;
+    color:var(--ink); font-variant-numeric:tabular-nums;
   }
 
   /* ============ CARD ============ */
@@ -314,9 +330,14 @@ const CARD = {
           </button>
           <p class="hint">دوس</p>
         </div>
+        <p class="live-timer" aria-label="الوقت المتبقي للشهر القادم">
+          <span class="live-timer-label" id="coverTimerLabel">فاضل على الشهر الجديد</span>
+          <time class="live-timer-value" id="coverTimer"></time>
+        </p>
 
       </div>
       <p class="cover-note" id="coverNote"></p>
+      <p class="month-reminder" id="coverReminder" hidden></p>
     </section>
 
     <!-- ===================== الكارت ===================== -->
@@ -326,6 +347,7 @@ const CARD = {
           <span class="side" id="cardSide">SIDE A</span>
           <span class="who" id="cardWho">شريط</span>
         </div>
+        <p class="month-reminder" id="cardReminder" hidden></p>
 
         <div class="mini anim" style="animation-delay:.05s">
           <button id="tapeBtn" aria-label="وقّف الأغنية">
@@ -339,7 +361,7 @@ const CARD = {
                 <text x="44" y="52" direction="ltr" text-anchor="start" font-family="IBM Plex Mono" font-size="8" letter-spacing="2" fill="#8a7550">SIDE A</text>
                 <line x1="44" y1="62" x2="376" y2="62" stroke="#171310" stroke-width=".7" opacity=".3"/>
                 <text class="lbl-sub" x="376" y="88" direction="rtl" text-anchor="start" font-family="Aref Ruqaa" font-size="13" fill="#3a3021"></text>
-                <text class="lbl-en" x="44" y="86" direction="ltr" text-anchor="start" font-family="IBM Plex Mono" font-size="7.5" letter-spacing="1.6" fill="#8a7550">NINE MONTHS</text>
+                <text class="lbl-en" x="44" y="86" direction="ltr" text-anchor="start" font-family="IBM Plex Mono" font-size="7.5" letter-spacing="1.6" fill="#8a7550">MONTHS TOGETHER</text>
                 <circle cx="128" cy="196" r="40" fill="#0b0906" stroke="#3a3128" stroke-width="1"/>
                 <g class="reel reel-a">
                   <circle cx="128" cy="196" r="26" fill="none" stroke="#f6ecd2" stroke-width="1.6" opacity=".85"/>
@@ -372,6 +394,10 @@ const CARD = {
           </button>
           <p class="credit" id="credit" hidden></p>
         </div>
+        <p class="live-timer" aria-label="الوقت المتبقي للشهر القادم">
+          <span class="live-timer-label" id="cardTimerLabel">فاضل على الشهر الجديد</span>
+          <time class="live-timer-value" id="cardTimer"></time>
+        </p>
 
         <h2 class="headline anim" id="headline" style="animation-delay:.14s"></h2>
         <p class="message anim" id="message" style="animation-delay:.22s"></p>
@@ -404,6 +430,7 @@ const CARD = {
   var openBtn = document.getElementById("openBtn");
   var tapeBtn = document.getElementById("tapeBtn");
   var cardDeck = document.getElementById("cardDeck");
+  var head = document.getElementById("headline");
   var song = document.getElementById("song");
   var opened = false;
   var spinOn = false;
@@ -413,12 +440,24 @@ const CARD = {
 
   /* ---------- الأرقام من التاريخ ---------- */
   var start = new Date(CARD.startDate + "T00:00:00");
-  var today = (CARD.today && CARD.today !== "auto")
-    ? new Date(CARD.today + "T00:00:00")
-    : new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
-  var days = Math.round((today - start) / 86400000);
-  var months = (today.getFullYear() - start.getFullYear()) * 12 + (today.getMonth() - start.getMonth());
-  if (today.getDate() < start.getDate()) months -= 1;
+  var today;
+  var days;
+  var months;
+
+  function dateAtMonthOffset(offset){
+    var month = start.getMonth() + offset;
+    var lastDay = new Date(start.getFullYear(), month + 1, 0).getDate();
+    return new Date(start.getFullYear(), month, Math.min(start.getDate(), lastDay));
+  }
+
+  function updateDateCounts(){
+    today = (CARD.today && CARD.today !== "auto")
+      ? new Date(CARD.today + "T00:00:00")
+      : new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+    days = Math.round((today - start) / 86400000);
+    months = (today.getFullYear() - start.getFullYear()) * 12 + (today.getMonth() - start.getMonth());
+    if (today < dateAtMonthOffset(months)) months -= 1;
+  }
 
   function fill(str){
     return String(str || "")
@@ -426,36 +465,113 @@ const CARD = {
       .replace(/\{days\}/g, ar(days));
   }
 
+  function updateDateText(){
+    updateDateCounts();
+    document.title = "شريطنا";
+    var coverSide = document.getElementById("coverSide");
+    if (coverSide) coverSide.textContent = "SIDE A · " + ar(months) + " شهور";
+    document.getElementById("cardSide").textContent = ar(days) + " يوم";
+
+    var note = document.getElementById("coverNote");
+    if (CARD.coverNote) note.textContent = fill(CARD.coverNote);
+    else note.remove();
+
+    head.innerHTML = fill(CARD.headline).replace(/([٠-٩]+)/g, "<em>$1</em>");
+    document.getElementById("footAr").textContent = ar(months) + " شهور · " + ar(days) + " يوم";
+
+    var EN = ["ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE","TEN","ELEVEN","TWELVE"];
+    [].forEach.call(document.querySelectorAll(".lbl-sub"), function(n){
+      n.textContent = ar(months) + " شهور";
+    });
+    [].forEach.call(document.querySelectorAll(".lbl-en"), function(n){
+      n.textContent = (EN[months - 1] || ar(months)) + " MONTHS";
+    });
+
+    var daysToNextMonth = Math.round((dateAtMonthOffset(months + 1) - today) / 86400000);
+    var showReminder = months >= 0 && CARD.reminderDays > 0 &&
+      daysToNextMonth > 0 && daysToNextMonth <= CARD.reminderDays;
+    var reminderText = "فاضل " + ar(daysToNextMonth) +
+      (daysToNextMonth === 1 ? " يوم" : " أيام") +
+      " ونكمل " + ar(months + 1) + " شهور سوا.";
+    [document.getElementById("coverReminder"), document.getElementById("cardReminder")]
+      .forEach(function(reminder){
+        reminder.hidden = !showReminder;
+        if (showReminder) reminder.textContent = reminderText;
+      });
+
+    if (opened) {
+      document.getElementById("srStatus").textContent =
+        fill(CARD.headline) + ". " + fill(CARD.message);
+    }
+  }
+
+  function updateLiveTimer(){
+    var previousMonths = months;
+    var previousDays = days;
+    updateDateCounts();
+    if (months !== previousMonths || days !== previousDays) updateDateText();
+
+    var timerNow = (CARD.today && CARD.today !== "auto")
+      ? new Date(CARD.today + "T00:00:00")
+      : new Date();
+    var targetMonth = Math.max(0, months + 1);
+    var nextMonth = dateAtMonthOffset(targetMonth);
+    var remainingSeconds = Math.max(0, Math.floor((nextMonth - timerNow) / 1000));
+    var remainingDays = Math.floor(remainingSeconds / 86400);
+    var hours = Math.floor((remainingSeconds % 86400) / 3600);
+    var minutes = Math.floor((remainingSeconds % 3600) / 60);
+    var seconds = remainingSeconds % 60;
+    var value = ar(remainingDays) + " يوم · " +
+      ar(pad(hours)) + " ساعة · " + ar(pad(minutes)) + " دقيقة · " +
+      ar(pad(seconds)) + " ثانية";
+
+    [document.getElementById("coverTimer"), document.getElementById("cardTimer")]
+      .forEach(function(timer){
+        timer.textContent = value;
+      });
+    var label = "فاضل على " + ar(targetMonth) + " شهور سوا";
+    document.getElementById("coverTimerLabel").textContent = label;
+    document.getElementById("cardTimerLabel").textContent = label;
+  }
+
+  function scheduleDateRefresh(){
+    if (CARD.today && CARD.today !== "auto") return;
+    var now = new Date();
+    var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    window.setTimeout(function(){
+      updateDateText();
+      scheduleDateRefresh();
+    }, nextMidnight - now + 50);
+  }
+
+  updateDateText();
+  updateLiveTimer();
+  scheduleDateRefresh();
+  if (!CARD.today || CARD.today === "auto") {
+    window.setInterval(updateLiveTimer, 1000);
+  }
+  if (!CARD.today || CARD.today === "auto") {
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden) {
+        updateDateText();
+        updateLiveTimer();
+      }
+    });
+  }
+
   /* ---------- نصوص الغلاف ---------- */
-  document.title = "شريط " + ar(months);
   var ded = document.getElementById("dedication");
   ded.textContent = CARD.dedication;
   ded.setAttribute("data-t", CARD.dedication);
-  var coverSide = document.getElementById("coverSide");
-  if (coverSide) coverSide.textContent = "SIDE A · " + ar(months) + " شهور";
-  document.getElementById("cardSide").textContent = ar(days) + " يوم";
-
-  var note = document.getElementById("coverNote");
-  if (CARD.coverNote) { note.textContent = fill(CARD.coverNote); } else { note.remove(); }
 
   /* ---------- نصوص الكارت ---------- */
-  var head = document.getElementById("headline");
-  head.innerHTML = fill(CARD.headline).replace(/([٠-٩]+)/g, "<em>$1</em>");
   document.getElementById("message").textContent = fill(CARD.message);
   document.getElementById("closing").textContent = fill(CARD.closing);
   document.getElementById("footEn").textContent = CARD.footer;
-  document.getElementById("footAr").textContent = ar(months) + " شهور · " + ar(days) + " يوم";
 
   /* ---------- ليبل الشريط في الحالتين ---------- */
   [].forEach.call(document.querySelectorAll(".lbl-names"), function(n){
     n.textContent = CARD.her + " & " + CARD.him;
-  });
-  [].forEach.call(document.querySelectorAll(".lbl-sub"), function(n){
-    n.textContent = ar(months) + " شهور";
-  });
-  var EN = ["ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE","TEN","ELEVEN","TWELVE"];
-  [].forEach.call(document.querySelectorAll(".lbl-en"), function(n){
-    n.textContent = (EN[months - 1] || ar(months)) + " MONTHS";
   });
 
   /* ---------- الصور ---------- */
